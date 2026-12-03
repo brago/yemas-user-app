@@ -5,6 +5,7 @@ import 'package:booking_system_flutter/component/back_widget.dart';
 import 'package:booking_system_flutter/component/loader_widget.dart';
 import 'package:booking_system_flutter/main.dart';
 import 'package:booking_system_flutter/network/rest_apis.dart';
+import 'package:booking_system_flutter/screens/auth/social_sign_in.dart';
 import 'package:booking_system_flutter/screens/dashboard/dashboard_screen.dart';
 import 'package:booking_system_flutter/services/deep_link_service.dart';
 import 'package:booking_system_flutter/utils/colors.dart';
@@ -173,6 +174,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       appStore.setLoading(false);
       toast(e.toString());
     }
+  }
+
+  void _openDashboard() {
+    toast('Bienvenue ${appStore.userFirstName} !');
+    DashboardScreen().launch(context, isNewTask: true, pageRouteAnimation: PageRouteAnimation.Fade);
   }
 
   Future<bool> _validateReferralCodeIfNeeded() async {
@@ -450,6 +456,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       _buildTopWidget(),
                       _buildFormWidget(),
                       8.height,
+                      // With an e-mail sign-up, Google (and Apple on iPhone) is quicker: no form to fill.
+                      if (!widget.isOTPLogin)
+                        SocialSignInButtons(
+                          onGoogle: () async {
+                            if (await signInWithGoogleAndSave(context)) _openDashboard();
+                          },
+                          onApple: () async {
+                            if (await signInWithAppleAndSave()) _openDashboard();
+                          },
+                        ),
                       _buildFooterWidget(),
                     ],
                   ),

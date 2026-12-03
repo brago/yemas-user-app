@@ -4,6 +4,7 @@ import 'package:booking_system_flutter/main.dart';
 import 'package:booking_system_flutter/screens/auth/forgot_password_screen.dart';
 import 'package:booking_system_flutter/screens/auth/otp_login_screen.dart';
 import 'package:booking_system_flutter/screens/auth/sign_up_screen.dart';
+import 'package:booking_system_flutter/screens/auth/social_sign_in.dart';
 import 'package:booking_system_flutter/screens/dashboard/dashboard_screen.dart';
 import 'package:booking_system_flutter/utils/colors.dart';
 import 'package:booking_system_flutter/utils/common.dart';
@@ -12,7 +13,6 @@ import 'package:booking_system_flutter/utils/constant.dart';
 import 'package:booking_system_flutter/utils/images.dart';
 import 'package:booking_system_flutter/utils/string_extensions.dart';
 import 'package:country_picker/country_picker.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -112,84 +112,12 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   void googleSignIn() async {
-    if(!appStore.isLoading){
-      appStore.setLoading(true);
-      await authService.signInWithGoogle(context).then((googleUser) async {
-        String firstName = '';
-        String lastName = '';
-        if (googleUser.displayName.validate().split(' ').length >= 1) firstName = googleUser.displayName.splitBefore(' ');
-        if (googleUser.displayName.validate().split(' ').length >= 2) lastName = googleUser.displayName.splitAfter(' ');
-
-        Map<String, dynamic> request = {
-          'first_name': firstName,
-          'last_name': lastName,
-          'email': googleUser.email,
-          'username': googleUser.email.splitBefore('@').replaceAll('.', '').toLowerCase(),
-          // 'password': passwordCont.text.trim(),
-          'social_image': googleUser.photoURL,
-          'login_type': LOGIN_TYPE_GOOGLE,
-          'firebase_token': await googleUser.getIdToken(),
-        };
-        var loginResponse = await loginUser(request, isSocialLogin: true);
-
-        loginResponse.userData!.profileImage = googleUser.photoURL.validate();
-
-        await saveUserData(loginResponse.userData!);
-        appStore.setLoginType(LOGIN_TYPE_GOOGLE);
-
-        authService.verifyFirebaseUser();
-
-        onLoginSuccessRedirection();
-        appStore.setLoading(false);
-      }).catchError((e) {
-        appStore.setLoading(false);
-        log(e.toString());
-        toast(e.toString());
-      });
-    }
+    if (await signInWithGoogleAndSave(context)) onLoginSuccessRedirection();
   }
 
   void appleSign() async {
-    if (!appStore.isLoading) {
-      appStore.setLoading(true);
-
-      await authService.appleSignIn().then((req) async {
-        // Ensure first_name and last_name are not empty or null
-        String email = req['email'] ?? 'unknown_${DateTime.now().millisecondsSinceEpoch}@apple.com';
-        String firstName = req['first_name']?.toString().trim() ?? '';
-        String lastName = req['last_name']?.toString().trim() ?? '';
-
-        // Fallback if names are not available
-        if (firstName.isEmpty || lastName.isEmpty) {
-          final parts = email.split('@').first.split('.');
-          firstName = parts.first.capitalizeFirstLetter();
-          lastName = parts.length > 1 ? parts[1].capitalizeFirstLetter() : 'User';
-        }
-
-        req['first_name'] = firstName;
-        req['last_name'] = lastName;
-        req['firebase_token'] = await FirebaseAuth.instance.currentUser?.getIdToken();
-
-        await loginUser(req, isSocialLogin: true).then((value) async {
-          await saveUserData(value.userData!);
-          appStore.setLoginType(LOGIN_TYPE_APPLE);
-
-          appStore.setLoading(false);
-          authService.verifyFirebaseUser();
-
-          onLoginSuccessRedirection();
-        }).catchError((e) {
-          appStore.setLoading(false);
-          log(e.toString());
-          throw e;
-        });
-      }).catchError((e) {
-        appStore.setLoading(false);
-        toast(e.toString());
-      });
-    }
+    if (await signInWithAppleAndSave()) onLoginSuccessRedirection();
   }
-
 
   void otpSignIn() async {
     hideKeyboard(context);
@@ -402,72 +330,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Widget _buildSocialWidget() {
-    if (appConfigurationStore.socialLoginStatus) {
-      return Column(
-        children: [
-          20.height,
-          if (appConfigurationStore.googleLoginStatus || (isIOS && appConfigurationStore.appleLoginStatus))
-            Row(
-              children: [
-                Divider(color: context.dividerColor, thickness: 2).expand(),
-                16.width,
-                Text(language.lblOrContinueWith, style: secondaryTextStyle()),
-                16.width,
-                Divider(color: context.dividerColor, thickness: 2).expand(),
-              ],
-            ),
-          24.height,
-          if (appConfigurationStore.googleLoginStatus)
-            AppButton(
-              text: '',
-              color: context.cardColor,
-              padding: const EdgeInsets.all(8),
-              textStyle: boldTextStyle(),
-              width: context.width() - context.navigationBarHeight,
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: boxDecorationWithRoundedCorners(
-                      backgroundColor: primaryColor.withValues(alpha:0.1),
-                      boxShape: BoxShape.circle,
-                    ),
-                    child: const GoogleLogoWidget(size: 16),
-                  ),
-                  Text(language.lblSignInWithGoogle, style: boldTextStyle(size: 12), textAlign: TextAlign.center).expand(),
-                ],
-              ),
-              onTap: googleSignIn,
-            ),
-          if (appConfigurationStore.googleLoginStatus) 16.height,
-          if (isIOS)
-            if (appConfigurationStore.appleLoginStatus)
-              AppButton(
-                text: '',
-                color: context.cardColor,
-                padding: const EdgeInsets.all(8),
-                textStyle: boldTextStyle(),
-                width: context.width() - context.navigationBarHeight,
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: boxDecorationWithRoundedCorners(
-                        backgroundColor: primaryColor.withValues(alpha:0.1),
-                        boxShape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.apple),
-                    ),
-                    Text(language.lblSignInWithApple, style: boldTextStyle(size: 12), textAlign: TextAlign.center).expand(),
-                  ],
-                ),
-                onTap: appleSign,
-              ),
-        ],
-      );
-    } else {
-      return const Offstage();
-    }
+    return SocialSignInButtons(onGoogle: googleSignIn, onApple: appleSign);
   }
 
 //endregion
@@ -520,7 +383,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     (context.height() * 0.12).toInt().height,
                     if (!showEmailForm) ...[
                       _buildPhoneWidget(),
-                      if (!getBoolAsync(HAS_IN_REVIEW)) _buildSocialWidget(),
+                      _buildSocialWidget(),
                       16.height,
                       TextButton(
                         onPressed: () => setState(() => showEmailForm = true),
@@ -569,7 +432,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                     _buildRememberWidget(),
-                    if (!getBoolAsync(HAS_IN_REVIEW)) _buildSocialWidget(),
+                    _buildSocialWidget(),
                     if (phoneLoginAvailable)
                       TextButton(
                         onPressed: () => setState(() => showEmailForm = false),
