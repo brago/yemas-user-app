@@ -29,13 +29,6 @@
             {
               "client_id": "870934454762-43mg70m57nveehebk7krb71r8nfgj036.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "870934454762-uokgb1mehtbt00riqsmjhb97p7bnct41.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.yemas.ios"
-              }
             }
           ]
         }
@@ -49,6 +42,22 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "870934454762-017g7edu3ahksmke66kp9m7ffbjjcfjp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yemass.servicebooking",
+            "certificate_hash": "cce4121a16d17707bb934211c1fecb6eafc2b99e"
+          }
+        },
+        {
+          "client_id": "870934454762-ma7sfdhi472r7dep51h11fgf1lakoqdd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yemass.servicebooking",
+            "certificate_hash": "faa4c2e86ba2e6873744e470eadb61777860ea7a"
+          }
+        },
         {
           "client_id": "870934454762-43mg70m57nveehebk7krb71r8nfgj036.apps.googleusercontent.com",
           "client_type": 3
@@ -65,13 +74,6 @@
             {
               "client_id": "870934454762-43mg70m57nveehebk7krb71r8nfgj036.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "870934454762-uokgb1mehtbt00riqsmjhb97p7bnct41.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.yemas.ios"
-              }
             }
           ]
         }
