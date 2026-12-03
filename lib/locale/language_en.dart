@@ -655,7 +655,7 @@ class LanguageEn extends BaseLanguage {
   String get lblHr => "hr";
 
   @override
-  String get lblSignInWithGoogle => "Sign In With Google";
+  String get lblSignInWithGoogle => "Continue with Google";
 
   @override
   String get lblSignInWithOTP => "Sign In With OTP";
@@ -724,7 +724,7 @@ class LanguageEn extends BaseLanguage {
   String get lblRegisterAsPartner => "Register as Partner";
 
   @override
-  String get lblSignInWithApple => "Sign in with Apple";
+  String get lblSignInWithApple => "Continue with Apple";
 
   @override
   String get lblWaitingForProviderApproval => "Waiting for Provider Approval";

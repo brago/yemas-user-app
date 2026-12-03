@@ -14,6 +14,8 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:the_apple_sign_in/the_apple_sign_in.dart';
 
 class AuthService {
+  static Future<void>? _googleInit;
+
   //region Handle Firebase User Login and Sign Up for Chat module
   Future<UserCredential> getFirebaseUser() async {
     UserCredential? userCredential;
@@ -81,7 +83,10 @@ class AuthService {
   //region Google Login
   Future<User> signInWithGoogle(BuildContext context) async {
     final GoogleSignIn googleSignIn = GoogleSignIn.instance;
-    await googleSignIn.initialize(clientId: FIREBASE_SERVER_CLIENT_ID);
+    // google_sign_in 7 must be initialized once. The web client ID goes in serverClientId:
+    // Android needs it to return the ID token that Firebase checks (as clientId, it is not used).
+    _googleInit ??= googleSignIn.initialize(serverClientId: FIREBASE_SERVER_CLIENT_ID);
+    await _googleInit;
 
     final GoogleSignInAccount? googleSignInAuthentication = await googleSignIn.authenticate();
 
